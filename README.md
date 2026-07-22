@@ -9,6 +9,16 @@
 
 > An advanced, low-latency algorithmic trading harness that pairs a MetaTrader 5 terminal with local LLM decision-making (LM Studio Qwen 35B), cloud fallback intelligence, real-time risk management controls, an economic calendar news sniper, and a live HTTP visual dashboard HUD.
 
+<p align="center">
+  <img src="dashboard_app/dashboard_hud_preview.png" alt="Antigravity MT5 Harness - Real-Time Visual Dashboard HUD" width="100%" />
+</p>
+
+### 🖥️ Real-Time Visual Dashboard HUD Features
+- 💰 **The War Chest**: Real-time account balance ($10,199.10), floating equity, max drawdown gauge (0.46%), daily profit target progress, and live open positions matrix (XAUUSD / USDJPY).
+- 🧠 **The Tactical Core & Live Thinking Console**: Streams real-time Chain-of-Thought reasoning text directly from the Local AI Processor (LM Studio Qwen 35B) analyzing technical indicators (M5/M15 EMAs, RSI, ATR), current operating regime (`REGIME: STANDBY`), and macro catalyst countdowns (BOJ Policy Rate Decision, FOMC).
+- ⚔️ **Weapon Loadout Array**: Displays active asset profiles and trapping slot allocations for GOLD (XAUUSD) and USDJPY.
+- 📋 **Audit Trails & Confluence Matrices**: Includes collapsible drawers for technical confluence indicators, historical thought timelines, and system execution audit logs.
+
 ---
 
 ## 🏗️ System Architecture & Subsystems
