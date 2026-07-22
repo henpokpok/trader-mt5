@@ -1,0 +1,4 @@
+pandas
+streamlit
+# MetaTrader5 (only supported on Windows; install manually on target MT5 Windows terminal environment)
+# MetaTrader5

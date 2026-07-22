@@ -1,0 +1,20 @@
+# Python Bytecode & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+
+# Environment Variables, Data & Logs
+.env
+.env.local
+*.log
+shared_state.json
+golden_dataset.jsonl
+
+# IDE & System
+.vscode/
+.idea/
+.DS_Store

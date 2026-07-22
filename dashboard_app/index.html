@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Institutional Trading HUD - Command Center</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="hud-container">
+        <!-- Top Row: Mega Command Bar -->
+        <header class="mega-command-bar glass">
+            <div class="sync-heartbeat">
+                <span id="sync-dot" class="sync-dot pulse-green"></span>
+                <span id="sync-text">LIVE SYNC</span>
+                <button onclick="pollState()" style="margin-left: 10px; background: rgba(222, 255, 154, 0.15); border: 1px solid #deff9a; color: #deff9a; border-radius: 4px; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; font-size: 9px; cursor: pointer; transition: all 0.2s ease; outline: none;" onmouseover="this.style.background='rgba(222, 255, 154, 0.3)'" onmouseout="this.style.background='rgba(222, 255, 154, 0.15)'">🔄 FORCE REFRESH</button>
+                <span style="color: rgba(255,255,255,0.15); margin: 0 5px;">|</span>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #64748b;">NEXT AI EVAL: <span id="countdown-val" style="color: #deff9a; font-weight: 700;">--s</span></span>
+            </div>
+            <div id="regime-sign" class="regime-neon-sign regime-glow-standby">
+                REGIME: STANDBY
+            </div>
+            <div id="news-proximity" class="critical-news-proximity">
+                No imminent news catalysts
+            </div>
+        </header>
+
+        <!-- Middle Row: Symmetrical 3 Columns -->
+        <main class="tactical-grid">
+            <!-- COLUMN 1: The War Chest -->
+            <div class="hud-column">
+                <div class="hud-card glass">
+                    <div class="hud-card-header">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span>🏦 The War Chest</span>
+                            <span id="news-sniper-badge" class="badge-sniper-active" style="display: none;">NEWS SNIPER ACTIVE 🎯</span>
+                        </div>
+                        <span id="orders-count" class="badge-buy" style="font-size:8px;">0 Positions</span>
+                    </div>
+                    <div class="hud-card-body">
+                        <!-- Balance & Equity Row -->
+                        <div class="metrics-horizontal">
+                            <div class="metric-cell">
+                                <span class="label">Balance</span>
+                                <span id="val-balance" class="val">$0.00</span>
+                            </div>
+                            <div class="metric-cell equity" style="text-align: right;">
+                                <span class="label">Equity</span>
+                                <span id="val-equity" class="val">$0.00</span>
+                            </div>
+                        </div>
+
+                        <!-- Drawdown Gauge -->
+                        <div class="drawdown-section">
+                            <div class="drawdown-lbl-row">
+                                <span>Max Drawdown</span>
+                                <span id="val-drawdown-pct">0.00%</span>
+                            </div>
+                            <div class="drawdown-gauge-bg">
+                                <div id="drawdown-bar" class="drawdown-gauge-fill green" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Wealth Velocity Widget -->
+                        <div class="wealth-velocity-widget">
+                            <div class="wealth-progress-txt">
+                                Milestone: <span id="val-daily-milestone" class="daily-milestone-val">$0.00 / $50.00</span>
+                            </div>
+                            <div id="milestone-badge" class="target-achieved-badge">
+                                DAILY TARGET ACHIEVED 🎉
+                            </div>
+                        </div>
+
+                        <!-- Bot Performance Stats Grid -->
+                        <div class="stats-mini-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;">
+                            <div>
+                                <div class="lbl" style="font-size: 8px; color: #64748b;">TOTAL TRADES</div>
+                                <div class="val" id="stat-total-trades" style="font-size: 14px; font-weight: 700; color: #deff9a; font-family:'JetBrains Mono', monospace;">0</div>
+                            </div>
+                            <div>
+                                <div class="lbl" style="font-size: 8px; color: #64748b;">DAILY AVG PROFIT</div>
+                                <div class="val" id="stat-avg-profit" style="font-size: 14px; font-weight: 700; font-family:'JetBrains Mono', monospace;">$0.00</div>
+                            </div>
+                            <div>
+                                <div class="lbl" style="font-size: 8px; color: #64748b;">TODAY TRADES</div>
+                                <div class="val" id="stat-today-trades" style="font-size: 14px; font-weight: 700; color: #deff9a; font-family:'JetBrains Mono', monospace;">0</div>
+                            </div>
+                            <div>
+                                <div class="lbl" style="font-size: 8px; color: #64748b;">TODAY PROFIT</div>
+                                <div class="val" id="stat-today-profit" style="font-size: 14px; font-weight: 700; font-family:'JetBrains Mono', monospace;">$0.00</div>
+                            </div>
+                        </div>
+
+                        <!-- Total Floating Profit Pill -->
+                        <div id="profit-pill" class="floating-profit-pill positive">
+                            TOTAL FLOATING PROFIT: $0.00
+                        </div>
+
+                        <!-- Unified Order Table -->
+                        <div class="scroll-table-container">
+                            <table class="hud-table" id="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ticket</th>
+                                        <th>Symbol</th>
+                                        <th>Type</th>
+                                        <th>Lots</th>
+                                        <th>Entry</th>
+                                        <th>PnL</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table-body">
+                                    <tr>
+                                        <td colspan="6" style="text-align:center; color:#475569; font-style:italic; padding: 20px;">No open positions or pending orders.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: The Tactical Core -->
+            <div class="hud-column">
+                <div class="hud-card glass">
+                    <div class="hud-card-header">🔬 The Tactical Core</div>
+                    <div class="hud-card-body">
+                        <!-- Action recommended pill -->
+                        <div class="action-pill-container">
+                            <div id="action-pill" class="giant-action-pill hold">HOLD</div>
+                        </div>
+
+                        <!-- Hacker thinking logs console -->
+                        <div class="hacker-console">
+                            <div class="hacker-console-header">
+                                <span>🧠 LIVE THINKING CONSOLE</span>
+                                <button class="hacker-console-toggle-btn" id="hacker-console-toggle">[-]</button>
+                            </div>
+                            <pre class="hacker-console-body" id="hacker-console-body">Initializing connection...</pre>
+                        </div>
+
+                        <!-- Mini news catalysts log -->
+                        <div class="news-feed-box">
+                            <div class="news-feed-title">Catalyst Feeds (High Impact)</div>
+                            <div id="news-feed-items">
+                                <div style="text-align:center; color:#475569; padding-top:10px; font-style:italic; font-size:10px;">No high-impact calendar events.</div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Execution Snippet -->
+                        <div class="recent-execution-box" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+                            <div class="news-feed-title">📊 RECENT EXECUTION SNIPPET</div>
+                            <div id="recent-execution-items" style="max-height: 85px; overflow-y: auto;">
+                                <div style="text-align:center; color:#475569; padding-top:5px; font-style:italic; font-size:10px;">No recent execution logs.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3: Slot Matrix Array -->
+            <div class="hud-column">
+                <div class="hud-card glass">
+                    <div class="hud-card-header">⚔️ Weapon Loadout Array</div>
+                    <div class="hud-card-body" style="justify-content: space-between;">
+                        <div class="slots-column-layout">
+                            
+                            <!-- XAUUSD Asset Card -->
+                            <div class="asset-slot-card" id="panel-XAUUSD">
+                                <div class="asset-header">
+                                    <span class="name">XAUUSD <span style="font-size:9px; color:#475569; font-weight:normal;">(GOLD)</span></span>
+                                    <span class="ticks" id="tick-XAUUSD">--.- / --.-</span>
+                                </div>
+                                <div class="sub-slots-grid">
+                                    <!-- XAUUSD CORE -->
+                                    <div class="visual-slot vacant" id="slot-XAUUSD-CORE">
+                                        <span class="lbl" id="slot-lbl-XAUUSD-CORE">VACANT / READY FOR SETUP 🛰️</span>
+                                    </div>
+                                    <!-- XAUUSD SATELLITE -->
+                                    <div class="visual-slot vacant" id="slot-XAUUSD-SATELLITE">
+                                        <span class="lbl" id="slot-lbl-XAUUSD-SATELLITE">VACANT / READY FOR SETUP 🛰️</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- USDJPY Asset Card -->
+                            <div class="asset-slot-card" id="panel-USDJPY">
+                                <div class="asset-header">
+                                    <span class="name">USDJPY</span>
+                                    <span class="ticks" id="tick-USDJPY">--.- / --.-</span>
+                                </div>
+                                <div class="sub-slots-grid">
+                                    <!-- USDJPY CORE -->
+                                    <div class="visual-slot vacant" id="slot-USDJPY-CORE">
+                                        <span class="lbl" id="slot-lbl-USDJPY-CORE">VACANT / READY FOR SETUP 🛰️</span>
+                                    </div>
+                                    <!-- USDJPY SATELLITE -->
+                                    <div class="visual-slot vacant" id="slot-USDJPY-SATELLITE">
+                                        <span class="lbl" id="slot-lbl-USDJPY-SATELLITE">VACANT / READY FOR SETUP 🛰️</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Row: Deep-Dive Intelligence Layer (Drawers) -->
+        <footer class="bottom-drawers">
+            <details class="hud-drawer">
+                <summary>Technical Confluence Matrix</summary>
+                <div class="hud-drawer-content">
+                    <div class="techs-grid-container">
+                        <div class="tech-asset-panel">
+                            <div style="font-weight:700; font-size:10px; color:#38bdf8; margin-bottom:5px; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:2px;">GOLD/XAUUSD Indicators</div>
+                            <table class="hud-table" style="font-size:9.5px;" id="tech-table-XAUUSD">
+                                <thead>
+                                    <tr><th>TF</th><th>Close</th><th>EMA20</th><th>EMA50</th><th>RSI</th><th>ATR</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="6" style="text-align:center; color:#475569; font-style:italic;">No tick data.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="tech-asset-panel">
+                            <div style="font-weight:700; font-size:10px; color:#38bdf8; margin-bottom:5px; border-bottom:1px solid rgba(255,255,255,0.04); padding-bottom:2px;">USDJPY Indicators</div>
+                            <table class="hud-table" style="font-size:9.5px;" id="tech-table-USDJPY">
+                                <thead>
+                                    <tr><th>TF</th><th>Close</th><th>EMA20</th><th>EMA50</th><th>RSI</th><th>ATR</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td colspan="6" style="text-align:center; color:#475569; font-style:italic;">No tick data.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </details>
+            <details class="hud-drawer">
+                <summary>Historical Thought Timeline</summary>
+                <div class="hud-drawer-content">
+                    <table class="hud-table" id="history-table">
+                        <thead>
+                            <tr>
+                                <th style="width:75px;">Time</th>
+                                <th style="width:70px;">Asset</th>
+                                <th style="width:65px;">Action</th>
+                                <th style="width:65px;">Confidence</th>
+                                <th style="width:120px;">Backend</th>
+                                <th>Reasoning Summary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <tr><td colspan="6" style="text-align:center; color:#475569; font-style:italic;">No decision history.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+            <details class="hud-drawer">
+                <summary>System Execution Audit Trail</summary>
+                <div class="hud-drawer-content">
+                    <table class="hud-table" id="audit-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Symbol</th>
+                                <th>Action</th>
+                                <th>Lots</th>
+                                <th>Price</th>
+                                <th>Realized PnL</th>
+                                <th>Execution Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-table-body">
+                            <tr><td colspan="7" style="text-align:center; color:#475569; font-style:italic;">No execution events logs.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </footer>
+    </div>
+
+    <!-- Client-Side Vanilla JS HUD Engine -->
+    <script src="app.js?v=4"></script>
+</body>
+</html>
